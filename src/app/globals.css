@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #ecf8fa;
+  --color-brand-100: #cdeef3;
+  --color-brand-200: #9fdde7;
+  --color-brand-500: #0e8fa8;
+  --color-brand-600: #0b7489;
+  --color-brand-700: #0a5d6e;
+  --color-brand-900: #083a45;
+  --color-coral-50: #fff3ef;
+  --color-coral-500: #ef6a48;
+  --color-coral-600: #d9532f;
+  --color-ink: #17212b;
+  --color-canvas: #f4f7f9;
+  --font-sans: var(--font-pretendard), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans SC", "Microsoft YaHei",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -6px rgb(15 23 42 / 0.08);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+}
+
+/* 키보드 사용자에게만 또렷한 포커스 표시.
+   base 레이어에 두어서 자체 포커스 링이 있는 입력창(outline-none)은 이 테두리를 끌 수 있게 한다. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+}
+
+/* 모바일 하단 탭바와 홈 인디케이터를 피하기 위한 여백 */
+.pb-safe {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+}
+
+/* 하단 탭바가 없는 미니앱 화면 */
+.pb-safe-mini {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 2.5rem);
+}
+
+@media (min-width: 1024px) {
+  .pb-safe,
+  .pb-safe-mini {
+    padding-bottom: 3rem;
+  }
+}
+
+/* 한국어는 단어 중간에서 줄을 바꾸지 않는다 (중국어·베트남어에는 적용하지 않음) */
+html:lang(ko) .ko-keep {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* #해시로 이동할 때 고정 상단바·섹션 탭에 가려지지 않게 */
+[id] {
+  scroll-margin-top: 7.75rem;
+}
+@media (min-width: 1024px) {
+  [id] {
+    scroll-margin-top: 11.5rem;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet {
+  animation: sheet-up 0.18s ease-out;
+}
+
+/* 편집 모드 아이콘이 살짝 흔들린다 (홈 화면 편집처럼) */
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+.animate-wiggle {
+  animation: wiggle 0.28s ease-in-out infinite;
+}
+li:nth-child(2n) > .animate-wiggle {
+  animation-delay: 0.14s;
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: dot 1.2s infinite;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* 스탬프 투어 지도 핀 */
+.stamp-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px dashed var(--pin);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.25);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s ease-out;
+}
+.stamp-pin > span {
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
+.stamp-pin.is-stamped {
+  background: var(--pin);
+  border: 3px solid #ffffff;
+}
+.stamp-pin.is-stamped > span {
+  filter: none;
+  opacity: 1;
+}
+.stamp-pin > i {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--color-coral-500);
+  color: #ffffff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+}
+.stamp-pin.is-selected {
+  font-size: 22px;
+  box-shadow: 0 0 0 5px rgb(14 143 168 / 0.25), 0 4px 12px rgb(15 23 42 / 0.3);
+}
+.stamp-pin.is-recommended::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-coral-500);
+  animation: pin-pulse 1.6s ease-out infinite;
+}
+@keyframes pin-pulse {
+  from {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* 도장 찍히는 애니메이션 */
+@keyframes stamp-slam {
+  0% {
+    transform: scale(2.6) rotate(-28deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.92) rotate(-10deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1.04) rotate(-12deg);
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+    opacity: 1;
+  }
+}
+@keyframes stamp-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-stamp {
+  animation: stamp-slam 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.animate-stamp-ring {
+  animation: stamp-ring 0.8s ease-out 0.3s both;
+}
+.animate-fade-up {
+  animation: fade-up 0.35s ease-out 0.5s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 생활 지도: 시·도 이름표 */
+.dongnam-label {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.85);
+  border: 1.5px solid var(--c);
+  color: var(--c);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+}
+
+/* 생활 지도: 동남권 밖(타일이 없는 곳 포함)은 웹사이트 배경색으로 */
+.leaflet-container.dongnam-map {
+  background: var(--color-canvas);
+}
+
+/* 생활 지도: 확대했을 때 쓰는 자세한 지도는 색을 조금 빼서 회색 지도와 어울리게 */
+.dongnam-detail-tiles {
+  filter: saturate(0.55) brightness(1.03);
+}
+
+/* 생활 지도 핀: 분류 아이콘이 들어간 둥근 점 (+ 고른 곳은 이름표) */
+.place-pin {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+}
+.place-pin__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--pin);
+  border: 2.5px solid #fff;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.35);
+  transition: transform 0.15s;
+}
+.place-pin__dot.is-approx {
+  border-style: dashed;
+}
+.place-pin:hover .place-pin__dot {
+  transform: scale(1.1);
+}
+.place-pin.is-selected .place-pin__dot {
+  border-width: 3.5px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--pin) 25%, transparent), 0 3px 10px rgb(15 23 42 / 0.4);
+}
+.place-pin__label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0f172a;
+  font: 700 12px/1.5 var(--font-sans, sans-serif);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.25);
+}
